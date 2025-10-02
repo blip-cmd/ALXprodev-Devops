@@ -1,0 +1,30 @@
+#!/bin/bash
+# Task 5: Parallel Data Fetching
+
+POKEMON_LIST=(bulbasaur ivysaur venusaur charmander charmeleon)
+DATA_DIR="pokemon_data"
+ERROR_LOG="errors.txt"
+
+mkdir -p "$DATA_DIR"
+
+fetch_pokemon() {
+    name="$1"
+    url="https://pokeapi.co/api/v2/pokemon/$name"
+    response=$(curl -s -w "%{http_code}" "$url" -o "$DATA_DIR/$name.json.tmp")
+    status_code="${response: -3}"
+    if [ "$status_code" -eq 200 ]; then
+        mv "$DATA_DIR/$name.json.tmp" "$DATA_DIR/$name.json"
+        echo "Saved data to $DATA_DIR/$name.json ✅"
+    else
+        echo "Error fetching $name. Status code: $status_code" >> "$ERROR_LOG"
+        cat "$DATA_DIR/$name.json.tmp" >> "$ERROR_LOG"
+        rm "$DATA_DIR/$name.json.tmp"
+    fi
+}
+
+echo "Fetching data in parallel..."
+for name in "${POKEMON_LIST[@]}"; do
+    fetch_pokemon "$name" &
+done
+wait
+echo "All fetches complete."

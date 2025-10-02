@@ -1,0 +1,7 @@
+#!/bin/bash
+# Task 1: Extract Pokémon Data
+# Only use jq, awk, sed
+
+jq -r '
+  "\(.name | ascii_upcase | sub("PIKACHU";"Pikachu")) is of type \(.types[0].type.name | ascii_upcase | sub("ELECTRIC";"Electric")), weighs \(.weight/10)kg, and is \(.height/10)m tall."
+' data.json

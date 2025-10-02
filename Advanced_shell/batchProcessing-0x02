@@ -1,0 +1,25 @@
+#!/bin/bash
+# Task 2: Batch Pokémon Data Retrieval
+
+POKEMON_LIST=(bulbasaur ivysaur venusaur charmander charmeleon)
+DATA_DIR="pokemon_data"
+ERROR_LOG="errors.txt"
+
+mkdir -p "$DATA_DIR"
+
+for name in "${POKEMON_LIST[@]}"; do
+    echo "Fetching data for $name..."
+    url="https://pokeapi.co/api/v2/pokemon/$name"
+    response=$(curl -s -w "%{http_code}" "$url" -o "$DATA_DIR/$name.json.tmp")
+    status_code="${response: -3}"
+    if [ "$status_code" -eq 200 ]; then
+        mv "$DATA_DIR/$name.json.tmp" "$DATA_DIR/$name.json"
+        echo "Saved data to $DATA_DIR/$name.json ✅"
+    else
+        echo "Error fetching $name. Status code: $status_code" >> "$ERROR_LOG"
+        cat "$DATA_DIR/$name.json.tmp" >> "$ERROR_LOG"
+        rm "$DATA_DIR/$name.json.tmp"
+    fi
+    sleep 2
+
+done
